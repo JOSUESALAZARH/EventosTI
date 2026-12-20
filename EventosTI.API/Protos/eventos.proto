@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+option csharp_namespace = "EventosTI.Grpc";
+package eventosti;
+
+service EventosGrpc {
+  rpc ObtenerResumen (ResumenRequest) returns (ResumenReply);
+  rpc ConsultarEvento (EventoConsultaRequest) returns (EventoConsultaReply);
+}
+
+message ResumenRequest {}
+
+message ResumenReply {
+  int32 eventosActivos = 1;
+  int32 totalVacantes = 2;
+  int32 totalCategorias = 3;
+}
+
+message EventoConsultaRequest {
+  int32 idEvento = 1;
+}
+
+message EventoConsultaReply {
+  bool encontrado = 1;
+  int32 idEvento = 2;
+  string tituloTema = 3;
+  string expositor = 4;
+  string lugarModalidad = 5;
+  string fechaHora = 6;
+  int32 duracionHoras = 7;
+  string categoriaTI = 8;
+  int32 capacidad = 9;
+  int32 vacantes = 10;
+  bool activo = 11;
+}

@@ -1,0 +1,153 @@
+@model IEnumerable<EventosTI.Cliente.Models.PanelUsuarioModel>
+
+@{
+    ViewData["Title"] = "Usuarios";
+
+    var idActual = (int)ViewBag.IdUsuario;
+}
+
+<h2 class="mb-4">Administración de usuarios</h2>
+
+<form asp-action="Usuarios"
+      method="get"
+      class="d-flex gap-2 mb-4">
+
+    <input name="busqueda"
+           class="form-control"
+           value="@ViewBag.Busqueda"
+           placeholder="Nombre, correo o rol" />
+
+    <button class="btn btn-primary">
+        Buscar
+    </button>
+
+    <a asp-action="Usuarios"
+       class="btn btn-outline-secondary">
+        Limpiar
+    </a>
+
+</form>
+
+<div class="card shadow-sm">
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle mb-0">
+
+            <thead class="table-light">
+                <tr>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                    <th>Administración</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+
+                        <td>@item.NombreCompleto</td>
+
+                        <td>@item.Correo</td>
+
+                        <td>@item.Rol</td>
+
+                        <td>
+                            <span class="badge @(item.Activo
+                                                                ? "bg-success" : "bg-danger")">
+
+                                @(item.Activo ? "Activo" : "Inactivo")
+
+                            </span>
+                        </td>
+
+                        <td>
+
+                            @if (item.IdUsuario == idActual)
+                            {
+                                <span class="text-muted">
+                                    Mi cuenta
+                                </span>
+                            }
+                            else
+                            {
+                                <form asp-action="ActualizarUsuario"
+                                      method="post"
+                                      class="d-flex flex-wrap gap-2"
+                                      onsubmit="return confirm('¿Guardar cambios de este usuario?');">
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@item.IdUsuario" />
+
+                                    <input type="hidden"
+                                           name="busqueda"
+                                           value="@ViewBag.Busqueda" />
+
+                                    <select name="rol"
+                                            class="form-select form-select-sm w-auto">
+
+                                        <option value="Administrador"
+                                                selected="@(item.Rol == "Administrador")">
+
+                                            Administrador
+
+                                        </option>
+
+                                        <option value="Participante"
+                                                selected="@(item.Rol == "Participante")">
+
+                                            Participante
+
+                                        </option>
+
+                                    </select>
+
+                                    <select name="activo"
+                                            class="form-select form-select-sm w-auto">
+
+                                        <option value="true"
+                                                selected="@item.Activo">
+                                            Activo
+                                        </option>
+
+                                        <option value="false"
+                                                selected="@(!item.Activo)">
+                                            Inactivo
+                                        </option>
+
+                                    </select>
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-primary">
+                                        Guardar
+                                    </button>
+
+                                </form>
+                            }
+
+                        </td>
+
+                    </tr>
+                }
+
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5"
+                            class="text-center text-muted py-4">
+                            No se encontraron usuarios.
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+</div>

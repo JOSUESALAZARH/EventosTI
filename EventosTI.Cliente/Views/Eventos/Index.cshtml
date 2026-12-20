@@ -1,0 +1,149 @@
+@model List<EventoModel>
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+
+@{
+    ViewData["Title"] = "Eventos tecnológicos";
+    var administrador = User.IsInRole("Administrador");
+    var hubUrl = Configuration["ApiSettings:BaseUrl"]?.TrimEnd('/') + "/hubs/eventos";
+}
+
+<section class="hero">
+    <div>
+        <span class="hero-label">EVENTOSTI</span>
+        <h1>Eventos tecnológicos</h1>
+        <p>Explora las próximas capacitaciones y reserva tu vacante.</p>
+    </div>
+
+    @if (administrador)
+    {
+        <a asp-action="Registrar" class="btn btn-light">
+            + Nuevo evento
+        </a>
+    }
+</section>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <span>Eventos activos</span>
+            <strong id="totalEventos">@Model.Count</strong>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <span>Vacantes disponibles</span>
+            <strong id="totalVacantes">@Model.Sum(e => e.Vacantes)</strong>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <span>Categorías</span>
+            <strong id="totalCategorias">@Model.Select(e => e.CategoriaTI).Distinct().Count()</strong>
+        </div>
+    </div>
+</div>
+
+<div class="toolbar">
+    <form method="get" asp-action="Index" class="search-form">
+        <input type="search"
+               name="busqueda"
+               value="@ViewBag.Busqueda"
+               class="form-control"
+               placeholder="Buscar evento, expositor o categoría" />
+        <button class="btn btn-primary">Buscar</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+    </form>
+
+    <button type="button" id="actualizarVacantes"
+            class="btn btn-outline-primary">
+        Actualizar vacantes
+    </button>
+</div>
+
+<p id="estadoConexion" class="text-muted small mb-3"></p>
+
+<div class="row g-4" id="eventosGrid"
+     data-url="@Url.Action("Datos", "Eventos")"
+     data-hub="@hubUrl"
+     data-busqueda="@ViewBag.Busqueda">
+
+    @foreach (var evento in Model)
+    {
+        var disponible = evento.Vacantes > 0 && evento.FechaHora > DateTime.Now;
+
+        <div class="col-md-6 col-xl-4" data-evento="@evento.IdEvento">
+            <article class="event-card">
+                <div class="event-card-top">
+                    <span class="category-tag" data-categoria>@evento.CategoriaTI</span>
+                    <span class="vacancy-tag" data-vacantes>
+                        @evento.Vacantes vacantes
+                    </span>
+                </div>
+
+                <h2 data-titulo>@evento.TituloTema</h2>
+
+                <dl class="event-details">
+                    <dt>Expositor</dt>
+                    <dd data-expositor>@evento.Expositor</dd>
+                    <dt>Fecha y hora</dt>
+                    <dd data-fecha>@evento.FechaHora.ToString("dd/MM/yyyy HH:mm")</dd>
+                    <dt>Modalidad</dt>
+                    <dd data-modalidad>@evento.LugarModalidad</dd>
+                    <dt>Duración</dt>
+                    <dd data-duracion>@evento.DuracionHoras horas</dd>
+                </dl>
+
+                <div class="capacity-track">
+                    <div data-progreso
+                         style="width: @((evento.Capacidad > 0 ? (int)((evento.Capacidad - evento.Vacantes) * 100.0 / evento.Capacidad) : 0))%">
+                    </div>
+                </div>
+
+                <p class="small text-muted mt-2">
+                    <span data-capacidad>Capacidad: @evento.Capacidad participantes</span>
+                </p>
+
+                <div class="mt-auto">
+                    <a asp-action="Inscribir"
+                       asp-route-id="@evento.IdEvento"
+                       data-inscribir
+                       class="btn btn-primary w-100 @(!disponible ? "disabled" : "")">
+                        @(disponible ? "Reservar vacante" : "Inscripción no disponible")
+                    </a>
+
+                    @if (administrador)
+                    {
+                        <div class="d-flex gap-2 mt-2">
+                            <a asp-action="Editar"
+                               asp-route-id="@evento.IdEvento"
+                               class="btn btn-outline-primary flex-fill">
+                                Editar
+                            </a>
+
+                            <form asp-action="Eliminar"
+                                  asp-route-id="@evento.IdEvento"
+                                  method="post"
+                                  class="flex-fill"
+                                  onsubmit="return confirm('¿Deseas eliminar este evento?');">
+                                <button class="btn btn-outline-danger w-100">
+                                    Eliminar
+                                </button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            </article>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="col-12">
+            <div class="empty-state">
+                No se encontraron eventos.
+            </div>
+        </div>
+    }
+</div>
+
+

@@ -1,0 +1,133 @@
+@model ReporteModel
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "Reporte de inscripciones";
+    var totalPaginas = Math.Max(1, (int)Math.Ceiling(
+        Model.TotalRegistros / (double)Model.Cantidad));
+}
+
+<div class="page-heading">
+    <h1>Reporte de inscripciones</h1>
+    <p>Consulta y administra los participantes registrados.</p>
+</div>
+
+<div class="panel mb-4">
+    <form method="get" asp-action="Reporte" class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label">Evento</label>
+            <select asp-for="IdEvento"
+                    asp-items="@(new SelectList(Model.Eventos, "IdEvento", "TituloTema"))"
+                    class="form-select">
+                <option value="">Todos los eventos</option>
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Participante</label>
+            <input asp-for="Busqueda" class="form-control"
+                   placeholder="DNI o nombres" />
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Estado</label>
+            <select asp-for="Estado" class="form-select">
+                <option value="">Todos</option>
+                <option value="Confirmada">Confirmada</option>
+                <option value="Cancelada">Cancelada</option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <button class="btn btn-primary w-100">Filtrar</button>
+        </div>
+    </form>
+</div>
+
+<div class="panel">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 mb-0">Inscripciones registradas</h2>
+        <span class="category-tag">@Model.TotalRegistros resultados</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Evento</th>
+                    <th>DNI</th>
+                    <th>Participante</th>
+                    <th>Correo</th>
+                    <th>Institución</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Datos)
+                {
+                    <tr>
+                        <td>@item.IdInscripcion</td>
+                        <td>@item.TituloTema</td>
+                        <td>@item.Dni</td>
+                        <td>@item.Nombres @item.Apellidos</td>
+                        <td>@item.Correo</td>
+                        <td>@item.EmpresaUniversidad</td>
+                        <td>@item.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>
+                            <span class="badge @(item.Estado == "Confirmada" ? "bg-success" : "bg-secondary")">
+                                @item.Estado
+                            </span>
+                        </td>
+                        <td>
+                            @if (item.Estado == "Confirmada")
+                            {
+                                <form asp-action="Cancelar"
+                                      asp-route-id="@item.IdInscripcion"
+                                      method="post"
+                                      onsubmit="return confirm('¿Cancelar esta inscripción?');">
+                                    <button class="btn btn-sm btn-outline-danger">
+                                        Cancelar
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+
+                @if (!Model.Datos.Any())
+                {
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-4">
+                            No se encontraron inscripciones.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mt-3">
+        <a asp-action="Reporte"
+           asp-route-idEvento="@Model.IdEvento"
+           asp-route-busqueda="@Model.Busqueda"
+           asp-route-estado="@Model.Estado"
+           asp-route-pagina="@(Model.Pagina - 1)"
+           class="btn btn-outline-primary @(Model.Pagina <= 1 ? "disabled" : "")">
+            Anterior
+        </a>
+
+        <span>Página @Model.Pagina de @totalPaginas</span>
+
+        <a asp-action="Reporte"
+           asp-route-idEvento="@Model.IdEvento"
+           asp-route-busqueda="@Model.Busqueda"
+           asp-route-estado="@Model.Estado"
+           asp-route-pagina="@(Model.Pagina + 1)"
+           class="btn btn-outline-primary @(Model.Pagina >= totalPaginas ? "disabled" : "")">
+            Siguiente
+        </a>
+    </div>
+</div>

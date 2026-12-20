@@ -1,0 +1,134 @@
+@model EventosTI.Cliente.Models.PanelHistorialPaginaModel
+
+@{
+    ViewData["Title"] = "Historial del participante";
+}
+
+<div class="d-flex justify-content-between
+    align-items-center mb-4">
+
+    <h2>Historial del participante</h2>
+
+    <a asp-action="Participantes"
+       class="btn btn-outline-secondary">
+        Volver
+    </a>
+
+</div>
+
+<div class="card card-body shadow-sm mb-4">
+
+    <h4>
+        @Model.Participante.Nombres
+        @Model.Participante.Apellidos
+    </h4>
+
+    <div>
+        <strong>DNI:</strong> @Model.Participante.Dni
+    </div>
+
+    <div>
+        <strong>Correo:</strong> @Model.Participante.Correo
+    </div>
+
+    <div>
+        <strong>Teléfono:</strong> @Model.Participante.Telefono
+    </div>
+
+    <div>
+        <strong>Organización:</strong>
+        @Model.Participante.EmpresaUniversidad
+    </div>
+
+</div>
+
+<div class="card shadow-sm">
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle mb-0">
+
+            <thead class="table-light">
+                <tr>
+                    <th>Evento</th>
+                    <th>Fecha</th>
+                    <th>Inscripción</th>
+                    <th>Asistencia</th>
+                    <th>Certificado</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model.Historial)
+                {
+                    <tr>
+
+                        <td>@item.TituloTema</td>
+
+                        <td>
+                            @item.FechaHora.ToString("dd/MM/yyyy HH:mm")
+                        </td>
+
+                        <td>@item.Estado</td>
+
+                        <td>
+
+                            @if (item.Estado == "Confirmada")
+                            {
+                                <span class="badge @(item.EstadoAsistencia == "Presente"
+                                                                        ? "bg-success"
+                                                                        : item.EstadoAsistencia == "Falta"
+                                                                            ? "bg-danger"
+                                                                            : "bg-warning text-dark")">
+
+                                    @item.EstadoAsistencia
+
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+
+                        </td>
+
+                        <td>
+
+                            @if (item.Estado == "Confirmada"
+                                && item.EstadoAsistencia == "Presente")
+                            {
+                                <a asp-action="DescargarCertificado"
+                                   asp-route-id="@item.IdInscripcion"
+                                   class="btn btn-sm btn-outline-primary">
+                                    Descargar PDF
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="text-muted">
+                                    No disponible
+                                </span>
+                            }
+
+                        </td>
+
+                    </tr>
+                }
+
+                @if (!Model.Historial.Any())
+                {
+                    <tr>
+                        <td colspan="5"
+                            class="text-center text-muted py-4">
+                            El participante no tiene historial.
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+</div>

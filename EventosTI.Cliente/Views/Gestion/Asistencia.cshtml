@@ -1,0 +1,357 @@
+@model EventosTI.Cliente.Models.AsistenciaPaginaModel
+
+@{
+    ViewData["Title"] = "Control de asistencia";
+
+    var presentes = Model.Participantes.Count(
+        x => x.EstadoAsistencia == "Presente");
+
+    var faltas = Model.Participantes.Count(
+        x => x.EstadoAsistencia == "Falta");
+
+    var pendientes = Model.Participantes.Count(
+        x => x.EstadoAsistencia == "Pendiente");
+
+    var fechaEvento = Model.Participantes.FirstOrDefault()?.FechaHora
+        ?? Model.Eventos.FirstOrDefault(e => e.IdEvento == Model.IdEvento)?.FechaHora;
+
+    var puedePresenteMasivo = fechaEvento.HasValue
+        && fechaEvento.Value <= DateTime.Now.AddHours(1);
+
+    var puedeFaltaMasiva = fechaEvento.HasValue
+        && fechaEvento.Value <= DateTime.Now;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>Control de asistencia</h2>
+        <p class="text-muted mb-0">
+            Registro individual y masivo de asistencia de participantes.
+        </p>
+    </div>
+
+    <a asp-controller="Gestion"
+       asp-action="Dashboard"
+       class="btn btn-outline-primary">
+        Dashboard
+    </a>
+</div>
+
+<form asp-action="Asistencia" method="get"
+      class="card card-body mb-4">
+
+    <div class="row g-3">
+
+        <div class="col-md-6">
+            <label class="form-label">Evento</label>
+
+            <select name="idEvento" class="form-select">
+                @foreach (var evento in Model.Eventos)
+                {
+                    <option value="@evento.IdEvento"
+                            selected="@(evento.IdEvento == Model.IdEvento)">
+                        @evento.TituloTema
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Buscar participante</label>
+
+            <input name="busqueda"
+                   value="@Model.Busqueda"
+                   placeholder="DNI, nombre o correo"
+                   class="form-control" />
+        </div>
+
+        <div class="col-md-2 d-flex align-items-end">
+            <button class="btn btn-primary w-100">
+                Consultar
+            </button>
+        </div>
+
+    </div>
+</form>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+        <div class="card border-success shadow-sm">
+            <div class="card-body text-success">
+                <h5>Presentes</h5>
+                <div class="display-5 fw-bold">@presentes</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-danger shadow-sm">
+            <div class="card-body text-danger">
+                <h5>Faltas</h5>
+                <div class="display-5 fw-bold">@faltas</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-warning shadow-sm">
+            <div class="card-body">
+                <h5>Pendientes</h5>
+                <div class="display-5 fw-bold text-warning">
+                    @pendientes
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@if (Model.Participantes.Any())
+{
+    <form id="formAsistenciaMasiva"
+          asp-action="MarcarAsistenciaMasiva"
+          method="post"
+          class="card card-body bg-light border-0 shadow-sm mb-3">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="idEvento" value="@Model.IdEvento" />
+        <input type="hidden" name="busqueda" value="@Model.Busqueda" />
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <strong class="me-1">Asistencia masiva:</strong>
+                <span id="contadorSeleccionados" class="badge bg-primary">
+                    0 seleccionados
+                </span>
+                <button type="button"
+                        id="btnSeleccionarPendientes"
+                        class="btn btn-sm btn-outline-primary">
+                    Seleccionar pendientes
+                </button>
+                <button type="button"
+                        id="btnLimpiarSeleccion"
+                        class="btn btn-sm btn-outline-secondary">
+                    Limpiar seleccion
+                </button>
+            </div>
+
+            <div class="d-flex gap-2 flex-wrap">
+                <button type="submit"
+                        name="estadoAsistencia"
+                        value="Presente"
+                        class="btn btn-sm btn-success btn-masivo"
+                        data-habilitado="@(puedePresenteMasivo ? "true" : "false")"
+                        disabled>
+                    Marcar Presente
+                </button>
+
+                <button type="submit"
+                        name="estadoAsistencia"
+                        value="Falta"
+                        class="btn btn-sm btn-danger btn-masivo"
+                        data-habilitado="@(puedeFaltaMasiva ? "true" : "false")"
+                        disabled>
+                    Marcar Falta
+                </button>
+
+                <button type="submit"
+                        name="estadoAsistencia"
+                        value="Pendiente"
+                        class="btn btn-sm btn-secondary btn-masivo"
+                        data-habilitado="true"
+                        disabled>
+                    Restablecer
+                </button>
+            </div>
+        </div>
+    </form>
+}
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle mb-0">
+
+            <thead class="table-light">
+                <tr>
+                    <th style="width: 42px;" class="text-center">
+                        <input type="checkbox"
+                               id="chkTodosAsistencia"
+                               class="form-check-input"
+                               title="Seleccionar todos" />
+                    </th>
+                    <th>DNI</th>
+                    <th>Participante</th>
+                    <th>Estado</th>
+                    <th>Registro</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model.Participantes)
+                {
+                    var color = item.EstadoAsistencia == "Presente"
+                        ? "bg-success"
+                        : item.EstadoAsistencia == "Falta"
+                            ? "bg-danger"
+                            : "bg-warning text-dark";
+
+                    <tr>
+                        <td class="text-center">
+                            <input type="checkbox"
+                                   class="form-check-input chk-asistencia"
+                                   form="formAsistenciaMasiva"
+                                   name="idsInscripcion"
+                                   value="@item.IdInscripcion"
+                                   data-estado="@item.EstadoAsistencia" />
+                        </td>
+
+                        <td>@item.Dni</td>
+
+                        <td>
+                            <strong>
+                                @item.Nombres @item.Apellidos
+                            </strong>
+
+                            <div class="small text-muted">
+                                @item.Correo
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="badge @color">
+                                @item.EstadoAsistencia
+                            </span>
+                        </td>
+
+                        <td>
+                            @(item.FechaAsistencia?.ToString(
+                                "dd/MM/yyyy HH:mm") ?? "—")
+                        </td>
+
+                        <td>
+                            <form asp-action="MarcarAsistencia"
+                                  method="post"
+                                  class="d-flex gap-1 flex-wrap">
+
+                                <input type="hidden" name="id"
+                                       value="@item.IdInscripcion" />
+
+                                <input type="hidden" name="idEvento"
+                                       value="@item.IdEvento" />
+
+                                <input type="hidden" name="busqueda"
+                                       value="@Model.Busqueda" />
+
+                                <button type="submit"
+                                        name="estadoAsistencia"
+                                        value="Presente"
+                                        class="btn btn-sm btn-outline-success"
+                                        disabled="@(item.FechaHora > DateTime.Now.AddHours(1)
+                                                                                || item.EstadoAsistencia == "Presente")">
+                                    Presente
+                                </button>
+
+                                <button type="submit"
+                                        name="estadoAsistencia"
+                                        value="Falta"
+                                        class="btn btn-sm btn-outline-danger"
+                                        disabled="@(item.FechaHora > DateTime.Now
+                                                                                || item.EstadoAsistencia == "Falta")">
+                                    Falta
+                                </button>
+
+                                <button type="submit"
+                                        name="estadoAsistencia"
+                                        value="Pendiente"
+                                        class="btn btn-sm btn-outline-secondary"
+                                        disabled="@(item.EstadoAsistencia == "Pendiente")">
+                                    Restablecer
+                                </button>
+
+                                @if (item.EstadoAsistencia == "Presente")
+                                {
+                                    <a asp-controller="Panel"
+                                       asp-action="DescargarCertificado"
+                                       asp-route-id="@item.IdInscripcion"
+                                       class="btn btn-sm btn-outline-primary">
+                                        PDF
+                                    </a>
+                                }
+
+                            </form>
+                        </td>
+                    </tr>
+                }
+
+                @if (!Model.Participantes.Any())
+                {
+                    <tr>
+                        <td colspan="6"
+                            class="text-center text-muted py-4">
+                            No hay participantes confirmados.
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+    </div>
+</div>
+
+<p class="text-muted small mt-3">
+    La presencia se puede registrar desde una hora antes del evento.
+    La falta puede registrarse desde el inicio del evento.
+</p>
+
+@section Scripts {
+    <script>
+        (() => {
+            const chkTodos = document.getElementById("chkTodosAsistencia");
+            const checks = Array.from(document.querySelectorAll(".chk-asistencia"));
+            const contador = document.getElementById("contadorSeleccionados");
+            const botones = Array.from(document.querySelectorAll(".btn-masivo"));
+            const btnPendientes = document.getElementById("btnSeleccionarPendientes");
+            const btnLimpiar = document.getElementById("btnLimpiarSeleccion");
+
+            if (!checks.length) return;
+
+            function actualizarEstado() {
+                const marcados = checks.filter(c => c.checked).length;
+                if (contador) {
+                    contador.textContent = `${marcados} seleccionado${marcados === 1 ? "" : "s"}`;
+                }
+                if (chkTodos) {
+                    chkTodos.checked = marcados > 0 && marcados === checks.length;
+                    chkTodos.indeterminate = marcados > 0 && marcados < checks.length;
+                }
+                botones.forEach(btn => {
+                    const permitido = btn.dataset.habilitado === "true";
+                    btn.disabled = marcados === 0 || !permitido;
+                });
+            }
+
+            chkTodos?.addEventListener("change", () => {
+                checks.forEach(c => { c.checked = chkTodos.checked; });
+                actualizarEstado();
+            });
+
+            checks.forEach(c => c.addEventListener("change", actualizarEstado));
+
+            btnPendientes?.addEventListener("click", () => {
+                checks.forEach(c => { c.checked = c.dataset.estado === "Pendiente"; });
+                actualizarEstado();
+            });
+
+            btnLimpiar?.addEventListener("click", () => {
+                checks.forEach(c => { c.checked = false; });
+                actualizarEstado();
+            });
+
+            actualizarEstado();
+        })();
+    </script>
+}

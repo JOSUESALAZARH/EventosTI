@@ -1,0 +1,78 @@
+@model EventoModel
+
+@{
+    var edicion = ViewBag.Edicion == true;
+    var accion = edicion ? "Editar" : "Registrar";
+    ViewData["Title"] = edicion ? "Editar evento" : "Nuevo evento";
+}
+
+<div class="page-heading">
+    <h1>@ViewData["Title"]</h1>
+    <p>Completa la información del evento tecnológico.</p>
+</div>
+
+<div class="panel form-panel">
+    <form asp-action="@accion" method="post">
+        <input type="hidden" asp-for="IdEvento" />
+
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="row g-3">
+            <div class="col-12">
+                <label asp-for="TituloTema" class="form-label"></label>
+                <input asp-for="TituloTema" class="form-control" />
+                <span asp-validation-for="TituloTema" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Expositor" class="form-label"></label>
+                <input asp-for="Expositor" class="form-control" />
+                <span asp-validation-for="Expositor" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="CategoriaTI" class="form-label"></label>
+                <input asp-for="CategoriaTI" class="form-control" />
+                <span asp-validation-for="CategoriaTI" class="text-danger"></span>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="LugarModalidad" class="form-label"></label>
+                <input asp-for="LugarModalidad" class="form-control" />
+                <span asp-validation-for="LugarModalidad" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="FechaHora" class="form-label"></label>
+                <input asp-for="FechaHora"
+                       type="datetime-local"
+                       asp-format="{0:yyyy-MM-ddTHH:mm}"
+                       class="form-control" />
+                <span asp-validation-for="FechaHora" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="DuracionHoras" class="form-label"></label>
+                <input asp-for="DuracionHoras" type="number"
+                       min="1" class="form-control" />
+                <span asp-validation-for="DuracionHoras" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="Capacidad" class="form-label"></label>
+                <input asp-for="Capacidad" type="number"
+                       min="1" class="form-control" />
+                <span asp-validation-for="Capacidad" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Guardar evento</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

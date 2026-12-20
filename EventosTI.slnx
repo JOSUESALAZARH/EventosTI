@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="EventosTI.API/EventosTI.API.csproj" />
+  <Project Path="EventosTI.Cliente/EventosTI.Cliente.csproj" />
+</Solution>

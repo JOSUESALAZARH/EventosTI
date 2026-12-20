@@ -1,0 +1,104 @@
+@model IEnumerable<EventosTI.Cliente.Models.PanelParticipanteModel>
+
+@{
+    ViewData["Title"] = "Participantes";
+}
+
+<h2 class="mb-4">Participantes</h2>
+
+<form method="get"
+      asp-action="Participantes"
+      class="d-flex gap-2 mb-4">
+
+    <input name="busqueda"
+           value="@ViewBag.Busqueda"
+           class="form-control"
+           placeholder="DNI, nombre o correo" />
+
+    <button class="btn btn-primary">
+        Buscar
+    </button>
+
+    <a asp-action="Participantes"
+       class="btn btn-outline-secondary">
+        Limpiar
+    </a>
+
+</form>
+
+<div class="card shadow-sm">
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle mb-0">
+
+            <thead class="table-light">
+                <tr>
+                    <th>DNI</th>
+                    <th>Participante</th>
+                    <th>Organización</th>
+                    <th>Inscripciones</th>
+                    <th>Presentes</th>
+                    <th>Faltas</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+
+                        <td>@item.Dni</td>
+
+                        <td>
+                            <strong>
+                                @item.Nombres @item.Apellidos
+                            </strong>
+
+                            <div class="small text-muted">
+                                @item.Correo
+                            </div>
+                        </td>
+
+                        <td>@item.EmpresaUniversidad</td>
+
+                        <td>@item.Inscripciones</td>
+
+                        <td class="text-success fw-semibold">
+                            @item.Presentes
+                        </td>
+
+                        <td class="text-danger fw-semibold">
+                            @item.Faltas
+                        </td>
+
+                        <td>
+                            <a asp-action="Historial"
+                               asp-route-id="@item.IdParticipante"
+                               class="btn btn-sm btn-outline-primary">
+
+                                Ver historial
+
+                            </a>
+                        </td>
+
+                    </tr>
+                }
+
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7"
+                            class="text-center text-muted py-4">
+                            No se encontraron participantes.
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+    </div>
+</div>

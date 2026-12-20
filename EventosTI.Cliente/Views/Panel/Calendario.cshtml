@@ -1,0 +1,171 @@
+@model EventosTI.Cliente.Models.PanelCalendarioModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Calendario";
+
+    var cultura = CultureInfo.GetCultureInfo("es-PE");
+    var anterior = Model.Mes.AddMonths(-1);
+    var siguiente = Model.Mes.AddMonths(1);
+    var inicio = ((int)Model.Mes.DayOfWeek + 6) % 7;
+
+    var dias = DateTime.DaysInMonth(
+        Model.Mes.Year, Model.Mes.Month);
+
+    var semanas = (inicio + dias + 6) / 7;
+
+    var nombres = new[]
+    {
+        "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"
+    };
+}
+
+<h2 class="mb-4">Calendario de eventos</h2>
+
+<div class="d-flex justify-content-between
+    align-items-center flex-wrap gap-2 mb-3">
+
+    <a asp-action="Calendario"
+       asp-route-anio="@anterior.Year"
+       asp-route-mes="@anterior.Month"
+       class="btn btn-outline-primary">
+        Anterior
+    </a>
+
+    <h4 class="text-capitalize mb-0">
+        @Model.Mes.ToString("MMMM yyyy", cultura)
+    </h4>
+
+    <div class="d-flex gap-2">
+
+        <a asp-action="Calendario"
+           class="btn btn-outline-secondary">
+            Hoy
+        </a>
+
+        <a asp-action="Calendario"
+           asp-route-anio="@siguiente.Year"
+           asp-route-mes="@siguiente.Month"
+           class="btn btn-outline-primary">
+            Siguiente
+        </a>
+
+    </div>
+
+</div>
+
+<div class="table-responsive mb-4">
+
+    <table class="table table-bordered bg-white"
+           style="table-layout: fixed; min-width: 720px;">
+
+        <thead class="table-light text-center">
+            <tr>
+                @foreach (var nombre in nombres)
+                {
+                    <th>@nombre</th>
+                }
+            </tr>
+        </thead>
+
+        <tbody>
+
+            @for (var semana = 0; semana < semanas; semana++)
+            {
+                <tr>
+
+                    @for (var d = 0; d < 7; d++)
+                    {
+                        var dia = semana * 7 + d - inicio + 1;
+
+                        if (dia < 1 || dia > dias)
+                        {
+                            <td class="bg-light"
+                                style="height: 120px;">
+                            </td>
+                        }
+                        else
+                        {
+                            var fecha = Model.Mes.AddDays(dia - 1);
+
+                            <td style="height: 120px;"
+                                class="@(fecha == DateTime.Today ? "bg-light" : "")">
+
+                                <div class="fw-bold mb-2
+                                    @(fecha == DateTime.Today ? "text-primary" : "")">
+                                    @dia
+                                </div>
+
+                                @foreach (var evento in Model.Eventos
+                                    .Where(x => x.FechaHora.Date == fecha))
+                                {
+                                    <a href="#evento-@evento.IdEvento"
+                                       class="d-block small rounded bg-primary
+                                        text-white text-decoration-none
+                                        px-2 py-1 mb-1"
+                                       title="@evento.TituloTema">
+
+                                        @evento.FechaHora.ToString("HH:mm")
+                                        @evento.TituloTema
+
+                                    </a>
+                                }
+
+                            </td>
+                        }
+                    }
+
+                </tr>
+            }
+
+        </tbody>
+
+    </table>
+</div>
+
+<h4 class="mb-3">Eventos del mes</h4>
+
+<div class="list-group mb-4">
+
+    @foreach (var evento in Model.Eventos)
+    {
+        <div id="evento-@evento.IdEvento"
+             class="list-group-item d-flex justify-content-between
+            align-items-center flex-wrap gap-2">
+
+            <div>
+                <h6>@evento.TituloTema</h6>
+
+                <small class="text-muted">
+                    @evento.FechaHora.ToString("dd/MM/yyyy HH:mm")
+                    · @evento.LugarModalidad
+                    · @evento.Expositor
+                </small>
+            </div>
+
+            <span class="badge @(evento.Vacantes > 0
+                                ? "bg-success" : "bg-secondary")">
+
+                @evento.Vacantes vacantes
+
+            </span>
+
+        </div>
+    }
+
+    @if (!Model.Eventos.Any())
+    {
+        <div class="list-group-item text-muted">
+            No hay eventos programados en este mes.
+        </div>
+    }
+
+</div>
+
+<a asp-controller="Eventos"
+   asp-action="Index"
+   class="btn btn-primary">
+
+    Ver eventos disponibles
+
+</a>

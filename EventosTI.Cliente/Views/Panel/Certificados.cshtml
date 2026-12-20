@@ -1,0 +1,100 @@
+@model IEnumerable<EventosTI.Cliente.Models.PanelCertificadoModel>
+
+@{
+    ViewData["Title"] = "Certificados";
+}
+
+<div class="d-flex justify-content-between
+    align-items-center flex-wrap gap-2 mb-4">
+
+    <div>
+        <h2>Certificados</h2>
+
+        <p class="text-muted mb-0">
+            Certificados de cursos y capacitaciones disponibles.
+        </p>
+    </div>
+
+    <a asp-action="Verificar"
+       class="btn btn-outline-primary">
+        Verificar certificado
+    </a>
+
+</div>
+
+<div class="card shadow-sm">
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle mb-0">
+
+            <thead class="table-light">
+                <tr>
+                    <th>Participante</th>
+                    <th>Evento</th>
+                    <th>Tipo</th>
+                    <th>Duración</th>
+                    <th>Fecha</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+
+                        <td>@item.NombreCompleto</td>
+
+                        <td>@item.TituloTema</td>
+
+                        <td>
+                            <span class="badge bg-primary">
+                                @item.TipoCertificado
+                            </span>
+                        </td>
+
+                        <td>@item.DuracionHoras horas</td>
+
+                        <td>
+                            @item.FechaHora.ToString("dd/MM/yyyy")
+                        </td>
+
+                        <td>
+                            <div class="d-flex flex-wrap gap-2">
+
+                                <a asp-action="DescargarCertificado"
+                                   asp-route-id="@item.IdInscripcion"
+                                   class="btn btn-sm btn-primary">
+                                    Descargar PDF
+                                </a>
+
+                                <a asp-action="Verificar"
+                                   asp-route-codigo="@item.CodigoCertificado"
+                                   class="btn btn-sm btn-outline-success">
+                                    Verificar
+                                </a>
+
+                            </div>
+                        </td>
+
+                    </tr>
+                }
+
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="6"
+                            class="text-center text-muted py-4">
+                            No hay certificados disponibles.
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+</div>

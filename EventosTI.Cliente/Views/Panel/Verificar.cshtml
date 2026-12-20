@@ -1,0 +1,94 @@
+@model EventosTI.Cliente.Models.PanelCertificadoModel
+
+@{
+    ViewData["Title"] = "Verificar certificado";
+}
+
+<div class="container" style="max-width: 850px;">
+
+    <div class="text-center my-4">
+
+        <h2>Verificación de certificados</h2>
+
+        <p class="text-muted">
+            Consulta la validez de un certificado de EventosTI.
+        </p>
+
+    </div>
+
+    <form asp-action="Verificar"
+          method="get"
+          class="card card-body shadow-sm mb-4">
+
+        <label class="form-label">
+            Código de verificación
+        </label>
+
+        <div class="d-flex gap-2">
+
+            <input name="codigo"
+                   value="@ViewBag.Codigo"
+                   class="form-control font-monospace"
+                   placeholder="Ingrese el código del certificado"
+                   required />
+
+            <button class="btn btn-primary">
+                Verificar
+            </button>
+
+        </div>
+
+    </form>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-warning">
+            @ViewBag.Error
+        </div>
+    }
+
+    @if (Model != null)
+    {
+        <div class="card border-success shadow-sm">
+
+            <div class="card-header bg-success text-white">
+                Certificado válido
+            </div>
+
+            <div class="card-body p-4">
+
+                <h4 class="text-center mb-4">
+                    Certificado de @Model.TipoCertificado
+                </h4>
+
+                <dl class="row mb-0">
+
+                    <dt class="col-sm-4">Participante</dt>
+                    <dd class="col-sm-8">@Model.NombreCompleto</dd>
+
+                    <dt class="col-sm-4">Evento</dt>
+                    <dd class="col-sm-8">@Model.TituloTema</dd>
+
+                    <dt class="col-sm-4">Fecha</dt>
+                    <dd class="col-sm-8">
+                        @Model.FechaHora.ToString("dd/MM/yyyy")
+                    </dd>
+
+                    <dt class="col-sm-4">Duración</dt>
+                    <dd class="col-sm-8">
+                        @Model.DuracionHoras horas
+                    </dd>
+
+                    <dt class="col-sm-4">Código</dt>
+                    <dd class="col-sm-8 font-monospace">
+                        @Model.CodigoCertificado
+                    </dd>
+
+                </dl>
+
+            </div>
+
+        </div>
+    }
+
+</div>
